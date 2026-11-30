@@ -95,6 +95,7 @@ async function sendEmail({
   text,
   idempotencyKey,
   replyTo = REPLY_TO_EMAIL,
+  bcc,
 }: {
   apiKey: string;
   from: string;
@@ -104,6 +105,7 @@ async function sendEmail({
   text?: string;
   idempotencyKey: string;
   replyTo?: string;
+  bcc?: string[];
 }) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -112,7 +114,7 @@ async function sendEmail({
       "Content-Type": "application/json",
       "Idempotency-Key": idempotencyKey,
     },
-    body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, html, text }),
+    body: JSON.stringify({ from, to: [to], bcc, reply_to: replyTo, subject, html, text }),
     cache: "no-store",
     signal: AbortSignal.timeout(8_000),
   });
@@ -236,10 +238,12 @@ export async function sendOrderEmails({
   const includesSubscription = items.some(({ name }) => /monthly|subscription/i.test(name));
   const displayOrderNumber = formatOrderNumber(orderNumber);
 
+  const merchantEmail = process.env.FULFILLMENT_EMAIL_TO ?? MERCHANT_EMAIL;
+  const receiptCopyEmail = merchantEmail.trim();
   const deliveries = [sendEmail({
     apiKey,
     from,
-    to: process.env.FULFILLMENT_EMAIL_TO ?? MERCHANT_EMAIL,
+    to: merchantEmail,
     subject: `${modePrefix}New Coastal Route Coffee order ${displayOrderNumber}`,
     idempotencyKey: `crc-${mode}-merchant-${orderId}`,
     html: brandedEmail({
@@ -291,6 +295,9 @@ export async function sendOrderEmails({
       apiKey,
       from,
       to: customerEmail,
+      bcc: mode === "live" && receiptCopyEmail && receiptCopyEmail.toLowerCase() !== customerEmail.trim().toLowerCase()
+        ? [receiptCopyEmail]
+        : undefined,
       subject: `${modePrefix}Your Coastal Route Coffee order ${displayOrderNumber} is confirmed`,
       idempotencyKey: `crc-${mode}-customer-${orderId}`,
       html: brandedEmail({
