@@ -13,6 +13,32 @@ function Arrow() {
 
 export default async function Home() {
   const [content, products] = await Promise.all([getWebsiteContent(), getPublicProducts()]);
+  const holidayBlend = products.find((product) => product.id === "holiday-blend");
+  const featured = holidayBlend
+    ? {
+        image: holidayBlend.image,
+        imageAlt: holidayBlend.imageAlt,
+        eyebrow: "Limited seasonal release",
+        title: holidayBlend.name,
+        body: holidayBlend.description,
+        highlights: [holidayBlend.notes, "12-ounce whole-bean bags", "Seasonal release · Limited quantity"],
+        href: "/shop",
+        cta: "Shop Holiday Blend",
+      }
+    : {
+        image: "/images/coffee-of-the-month-black.png",
+        imageAlt: "Black 12-ounce Coffee of the Month bag with a gold world map label",
+        eyebrow: content.featuredEyebrow,
+        title: content.featuredTitle,
+        body: content.featuredBody,
+        highlights: [
+          "Mostly single-origin, light or medium roast",
+          "Freshly roasted in San Clemente",
+          "Manage, skip, or cancel your subscription",
+        ],
+        href: "/shop/coffee-of-the-month",
+        cta: "Choose your subscription",
+      };
   return (
     <main className="overflow-hidden bg-[#f6f0e5]">
       <section className="relative min-h-[820px] bg-[#0f1f2e] text-white">
@@ -71,19 +97,17 @@ export default async function Home() {
       <section className="bg-[#17364f] text-white">
         <div className="grid min-h-[650px] lg:grid-cols-2">
           <div className="relative min-h-[430px] overflow-hidden lg:min-h-full">
-            <Image src="/images/coffee-of-the-month-black.png" alt="Black 12-ounce Coffee of the Month bag with a gold world map label" fill className="bg-[#e8dfcf] object-contain p-9 sm:p-14" sizes="(max-width: 1024px) 100vw, 50vw" />
+            <Image src={featured.image} alt={featured.imageAlt} fill className="bg-[#e8dfcf] object-contain p-9 sm:p-14" sizes="(max-width: 1024px) 100vw, 50vw" />
           </div>
           <div className="flex items-center px-7 py-20 sm:px-14 lg:px-20">
             <div className="max-w-xl">
-              <p className="eyebrow text-[#e2b45d]">{content.featuredEyebrow}</p>
-              <h2 className="font-display mt-5 text-5xl leading-[0.95] tracking-[-0.04em] sm:text-6xl">{content.featuredTitle}</h2>
-              <p className="mt-7 text-base leading-7 text-white/72">{content.featuredBody}</p>
+              <p className="eyebrow text-[#e2b45d]">{featured.eyebrow}</p>
+              <h2 className="font-display mt-5 text-5xl leading-[0.95] tracking-[-0.04em] sm:text-6xl">{featured.title}</h2>
+              <p className="mt-7 text-base leading-7 text-white/72">{featured.body}</p>
               <ul className="mt-8 grid gap-4 text-sm text-white/85">
-                <li className="flex gap-3"><span className="text-[#e2b45d]">✓</span> Mostly single-origin, light or medium roast</li>
-                <li className="flex gap-3"><span className="text-[#e2b45d]">✓</span> Freshly roasted in San Clemente</li>
-                <li className="flex gap-3"><span className="text-[#e2b45d]">✓</span> Manage, skip, or cancel your subscription</li>
+                {featured.highlights.map((highlight) => <li key={highlight} className="flex gap-3"><span className="text-[#e2b45d]">✓</span> {highlight}</li>)}
               </ul>
-              <Link href="/shop/coffee-of-the-month" className="button-primary mt-10">Choose your subscription <Arrow /></Link>
+              <Link href={featured.href} className="button-primary mt-10">{featured.cta} <Arrow /></Link>
             </div>
           </div>
         </div>
